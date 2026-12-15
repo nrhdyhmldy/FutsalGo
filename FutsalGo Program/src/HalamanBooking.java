@@ -1,21 +1,20 @@
 import java.awt.*;
-import java.util.ArrayList;
 import javax.swing.*;
 
-public class HalamanBooking extends JPanel{
-    //Jam operasional 08:00 s/d 22.00, jam booking paling lambat selesai 23.00
+public class HalamanBooking extends JPanel {
+    // Jam operasional 08:00 s/d 22:00, booking paling lambat selesai 23:00
     private static final int jamTutup = 23;
     private static final int maksDurasi = 5;
 
-    //Harga untuk opsi tambahan
-    private static final int hargaWasit = 50000; //perjam
-    private static final int hargaBola = 25000; //per sewa
-    public static final int hargaSepatu = 15000; //per pasang
+    // Harga opsi tambahan
+    private static final int hargaWasit = 50000; // per jam
+    private static final int hargaBola = 25000; // per sesi
+    private static final int hargaSepatu = 15000; // per pasang
 
-    private final Lapangan lap;
-    private final String tanggal;
-    private final int jamMulai;
-    private final Runnable onKembali;
+    private Runnable onKembali;
+    private Lapangan lap;
+    private String tanggal;
+    private int jamMulai;
 
     private JTextField txtNama;
     private JTextField txtNoHp;
@@ -30,7 +29,7 @@ public class HalamanBooking extends JPanel{
     private JLabel lblStatus;
     private JButton btnKonfirmasi;
 
-    public HalamanBooking (Lapangan lap, String tanggal, int jamMulai, Runnable onKembali){
+    public HalamanBooking(Lapangan lap, String tanggal, int jamMulai, Runnable onKembali) {
         this.lap = lap;
         this.tanggal = tanggal;
         this.jamMulai = jamMulai;
@@ -38,15 +37,15 @@ public class HalamanBooking extends JPanel{
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
+        // Bagian tengah: penanda lapangan/tanggal/jam, input penyewa, durasi
         lblInfo = new JLabel();
         lblInfo.setFont(new Font("SansSerif", Font.BOLD, 14));
         txtNama = new JTextField(15);
         txtNoHp = new JTextField(15);
-
         spDurasi = new JSpinner(new SpinnerNumberModel(1, 1, Math.min(maksDurasi, Math.max(1, jamTutup - jamMulai)), 1));
 
         JPanel panelForm = new JPanel(new GridLayout(0, 2, 8, 8));
-        panelForm.setBorder(BorderFactory.createTitledBorder("FORM BOOKING"));
+        panelForm.setBorder(BorderFactory.createTitledBorder("Data Booking"));
         panelForm.add(new JLabel("Nama Penyewa:"));
         panelForm.add(txtNama);
         panelForm.add(new JLabel("No. HP:"));
@@ -54,7 +53,7 @@ public class HalamanBooking extends JPanel{
         panelForm.add(new JLabel("Durasi Main (jam):"));
         panelForm.add(spDurasi);
 
-        //Checkbox untuk opsi tambahan
+        // Checkbox tambahan
         chkWasit = new JCheckBox("Sewa Wasit (+" + rupiah(hargaWasit) + "/jam)");
         chkBola = new JCheckBox("Sewa Bola (+" + rupiah(hargaBola) + "/sesi)");
         chkSepatu = new JCheckBox("Sewa Sepatu (+" + rupiah(hargaSepatu) + "/pasang)");
@@ -62,7 +61,7 @@ public class HalamanBooking extends JPanel{
         spSepatu.setEnabled(false);
         chkMember = new JCheckBox("Pelanggan Member (diskon 10%)");
 
-        JPanel panelSepatu = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        JPanel panelSepatu = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         panelSepatu.add(chkSepatu);
         panelSepatu.add(new JLabel("Jumlah pasang:"));
         panelSepatu.add(spSepatu);
@@ -74,15 +73,15 @@ public class HalamanBooking extends JPanel{
         panelOpsi.add(panelSepatu);
         panelOpsi.add(chkMember);
 
-        JPanel panelTengah = new JPanel(new BorderLayout(10,10));
+        JPanel panelTengah = new JPanel(new BorderLayout(10, 10));
         panelTengah.add(lblInfo, BorderLayout.NORTH);
         panelTengah.add(panelForm, BorderLayout.CENTER);
         panelTengah.add(panelOpsi, BorderLayout.SOUTH);
 
-        //Total Harga + Tombol
+        // Bagian bawah: total harga + tombol
         lblTotal = new JLabel();
         lblTotal.setFont(new Font("SansSerif", Font.BOLD, 24));
-        JButton btnKembali = new JButton ("Kembali");
+        JButton btnKembali = new JButton("Kembali");
         btnKonfirmasi = new JButton("Konfirmasi Booking");
 
         JPanel panelTombol = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
@@ -93,12 +92,16 @@ public class HalamanBooking extends JPanel{
         panelTotal.add(lblTotal, BorderLayout.WEST);
         panelTotal.add(panelTombol, BorderLayout.EAST);
 
-        lblStatus = new JLabel("Isi data penyewa lalu klik konfirmasi Booking.");
+        lblStatus = new JLabel("Isi data penyewa lalu klik Konfirmasi Booking.");
 
         JPanel panelBawah = new JPanel(new BorderLayout(10, 5));
         panelBawah.add(panelTotal, BorderLayout.NORTH);
         panelBawah.add(lblStatus, BorderLayout.SOUTH);
 
+        add(panelTengah, BorderLayout.NORTH);
+        add(panelBawah, BorderLayout.SOUTH);
+
+        // Total berubah otomatis setiap durasi diubah atau opsi dicentang
         spDurasi.addChangeListener(e -> hitungUlang());
         spSepatu.addChangeListener(e -> hitungUlang());
         chkWasit.addActionListener(e -> hitungUlang());
